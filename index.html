@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quiz">
+<title>Quiz App</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root {
+    --bg: #f4f4fb; --card: #fff; --text: #1e1b3a; --muted: #6b6a85;
+    --accent: #4f46e5; --accent-2: #7c3aed; --ok: #16a34a; --bad: #dc2626;
+    --border: #e4e3f1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #12111f; --card: #1d1b31; --text: #f1f0ff; --muted: #a3a1c2; --border: #2e2b4a; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100dvh; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; justify-content: center;
+    padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+  }
+  main { width: 100%; max-width: 520px; padding: 20px 0 32px; }
+  h1 { font-size: 1.8rem; margin: 8px 0 4px; }
+  h2 { font-size: 1.25rem; line-height: 1.4; margin: 0 0 20px; }
+  p.sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px; }
+  .grid { display: grid; gap: 12px; }
+  button {
+    font: inherit; width: 100%; padding: 16px; border-radius: 14px; cursor: pointer;
+    border: 2px solid var(--border); background: var(--card); color: var(--text);
+    text-align: left; font-size: 1rem; transition: transform .08s, border-color .15s;
+  }
+  button:active { transform: scale(.98); }
+  button.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; border: none; text-align: center; font-weight: 600;
+  }
+  .cat { display: flex; align-items: center; gap: 14px; }
+  .cat .emoji { font-size: 1.8rem; }
+  .cat small { display: block; color: var(--muted); margin-top: 2px; }
+  .opt.correct { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--card)); }
+  .opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--card)); }
+  .opt:disabled { cursor: default; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; color: var(--muted); font-size: .9rem; }
+  .bar { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+  .bar > div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .3s; }
+  .timer { font-weight: 700; color: var(--accent); }
+  .timer.low { color: var(--bad); }
+  .big { font-size: 3rem; font-weight: 800; text-align: center; margin: 8px 0; }
+  .center { text-align: center; }
+  .review { margin-top: 20px; }
+  .review > div { padding: 12px 0; border-top: 1px solid var(--border); font-size: .95rem; }
+  .review .ans { color: var(--muted); font-size: .88rem; margin-top: 4px; }
+  .link { background: none; border: none; color: var(--accent); text-align: center; padding: 12px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <!-- Home -->
+  <section id="home">
+    <h1>🧠 Quiz Time</h1>
+    <p class="sub">Pick a category. 10 questions, 15 seconds each.</p>
+    <div class="grid" id="categories"></div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="quiz" class="hidden">
+    <div class="top">
+      <span id="qcount"></span>
+      <span class="timer" id="timer"></span>
+      <span id="score"></span>
+    </div>
+    <div class="bar"><div id="progress"></div></div>
+    <div class="card">
+      <h2 id="question"></h2>
+      <div class="grid" id="options"></div>
+    </div>
+    <div style="margin-top:14px"><button class="primary hidden" id="next">Next →</button></div>
+  </section>
+
+  <!-- Result -->
+  <section id="result" class="hidden">
+    <div class="card center">
+      <div id="resultEmoji" style="font-size:3rem"></div>
+      <div class="big" id="final"></div>
+      <p class="sub" id="resultMsg" style="margin-bottom:8px"></p>
+      <p class="sub" id="best"></p>
+      <div class="grid">
+        <button class="primary" id="retry">Play again</button>
+        <button class="link" id="homeBtn">Choose another category</button>
+      </div>
+    </div>
+    <div class="review card" id="review" style="margin-top:16px"></div>
+  </section>
+</main>
+
+<script src="questions.js"></script>
+<script>
+const QUESTIONS_PER_ROUND = 10;
+const SECONDS = 15;
+const $ = id => document.getElementById(id);
+
+let state = {};
+
+function show(id) {
+  ['home', 'quiz', 'result'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+  window.scrollTo(0, 0);
+}
+
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function best(key) { return Number(localStorage.getItem('best-' + key) || 0); }
+
+function renderHome() {
+  const wrap = $('categories');
+  wrap.innerHTML = '';
+  Object.entries(QUIZ_DATA).forEach(([key, cat]) => {
+    const b = document.createElement('button');
+    b.className = 'cat';
+    b.innerHTML = `<span class="emoji">${cat.emoji}</span>
+      <span><strong>${cat.name}</strong><small>Best: ${best(key)}/${QUESTIONS_PER_ROUND}</small></span>`;
+    b.onclick = () => start(key);
+    wrap.appendChild(b);
+  });
+  show('home');
+}
+
+function start(key) {
+  const qs = shuffle(QUIZ_DATA[key].questions).slice(0, QUESTIONS_PER_ROUND).map(q => {
+    const opts = shuffle(q.options.map((text, i) => ({ text, correct: i === q.answer })));
+    return { q: q.q, opts };
+  });
+  state = { key, qs, i: 0, score: 0, log: [] };
+  show('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const { qs, i, score } = state;
+  const cur = qs[i];
+  $('qcount').textContent = `Question ${i + 1}/${qs.length}`;
+  $('score').textContent = `Score ${score}`;
+  $('progress').style.width = `${(i / qs.length) * 100}%`;
+  $('question').textContent = cur.q;
+  $('next').classList.add('hidden');
+  const box = $('options');
+  box.innerHTML = '';
+  cur.opts.forEach((o, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = o.text;
+    b.onclick = () => answer(idx);
+    box.appendChild(b);
+  });
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(state.timer);
+  state.left = SECONDS;
+  const tick = () => {
+    $('timer').textContent = `⏱ ${state.left}s`;
+    $('timer').classList.toggle('low', state.left <= 5);
+    if (state.left <= 0) { answer(-1); return; }
+    state.left--;
+  };
+  tick();
+  state.timer = setInterval(tick, 1000);
+}
+
+function answer(idx) {
+  clearInterval(state.timer);
+  const cur = state.qs[state.i];
+  const buttons = [...$('options').children];
+  buttons.forEach((b, k) => {
+    b.disabled = true;
+    if (cur.opts[k].correct) b.classList.add('correct');
+    else if (k === idx) b.classList.add('wrong');
+  });
+  const ok = idx >= 0 && cur.opts[idx].correct;
+  if (ok) state.score++;
+  if (navigator.vibrate) navigator.vibrate(ok ? 30 : [60, 40, 60]);
+  state.log.push({
+    q: cur.q, ok,
+    picked: idx >= 0 ? cur.opts[idx].text : '(time ran out)',
+    right: cur.opts.find(o => o.correct).text,
+  });
+  $('score').textContent = `Score ${state.score}`;
+  $('next').textContent = state.i === state.qs.length - 1 ? 'See results' : 'Next →';
+  $('next').classList.remove('hidden');
+}
+
+$('next').onclick = () => {
+  state.i++;
+  if (state.i < state.qs.length) renderQuestion();
+  else finish();
+};
+
+function finish() {
+  const { score, qs, key, log } = state;
+  const total = qs.length;
+  const pct = score / total;
+  const prev = best(key);
+  if (score > prev) localStorage.setItem('best-' + key, score);
+  $('final').textContent = `${score}/${total}`;
+  $('resultEmoji').textContent = pct === 1 ? '🏆' : pct >= .7 ? '🎉' : pct >= .4 ? '👍' : '📚';
+  $('resultMsg').textContent = pct === 1 ? 'Perfect score!' : pct >= .7 ? 'Great job!' : pct >= .4 ? 'Not bad, keep going!' : 'Keep practising!';
+  $('best').textContent = score > prev ? '⭐ New best score!' : `Best: ${prev}/${total}`;
+  $('review').innerHTML = '<strong>Review</strong>' + log.map(l => `
+    <div>${l.ok ? '✅' : '❌'} ${escapeHtml(l.q)}
+      <div class="ans">${l.ok ? '' : 'Your answer: ' + escapeHtml(l.picked) + ' · '}Correct: ${escapeHtml(l.right)}</div>
+    </div>`).join('');
+  show('result');
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+$('retry').onclick = () => start(state.key);
+$('homeBtn').onclick = renderHome;
+
+renderHome();
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
