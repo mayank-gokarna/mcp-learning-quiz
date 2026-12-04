@@ -14,10 +14,10 @@
   :root {
     --bg: #f4f4fb; --card: #fff; --text: #1e1b3a; --muted: #6b6a85;
     --accent: #4f46e5; --accent-2: #7c3aed; --ok: #16a34a; --bad: #dc2626;
-    --border: #e4e3f1;
+    --border: #e4e3f1; --code: #eeedf8;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #12111f; --card: #1d1b31; --text: #f1f0ff; --muted: #a3a1c2; --border: #2e2b4a; }
+    :root { --bg: #12111f; --card: #1d1b31; --text: #f1f0ff; --muted: #a3a1c2; --border: #2e2b4a; --code: #2a2745; }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -26,28 +26,37 @@
     display: flex; justify-content: center;
     padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
   }
-  main { width: 100%; max-width: 520px; padding: 20px 0 32px; }
+  main { width: 100%; max-width: 560px; padding: 20px 0 32px; }
   h1 { font-size: 1.8rem; margin: 8px 0 4px; }
-  h2 { font-size: 1.25rem; line-height: 1.4; margin: 0 0 20px; }
+  h2 { font-size: 1.2rem; line-height: 1.45; margin: 0 0 18px; }
+  h2.long { font-size: 1.02rem; font-weight: 600; }
   p.sub { color: var(--muted); margin: 0 0 24px; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 5px; font-size: .88em; word-break: break-word; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px; }
   .grid { display: grid; gap: 12px; }
   button {
-    font: inherit; width: 100%; padding: 16px; border-radius: 14px; cursor: pointer;
+    font: inherit; width: 100%; padding: 15px; border-radius: 14px; cursor: pointer;
     border: 2px solid var(--border); background: var(--card); color: var(--text);
-    text-align: left; font-size: 1rem; transition: transform .08s, border-color .15s;
+    text-align: left; font-size: .98rem; line-height: 1.4; transition: transform .08s, border-color .15s;
   }
   button:active { transform: scale(.98); }
   button.primary {
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     color: #fff; border: none; text-align: center; font-weight: 600;
   }
+  button.primary:disabled { opacity: .45; }
   .cat { display: flex; align-items: center; gap: 14px; }
   .cat .emoji { font-size: 1.8rem; }
   .cat small { display: block; color: var(--muted); margin-top: 2px; }
+  .cat.featured { border-color: var(--accent); }
+  .opt { display: flex; gap: 10px; align-items: flex-start; }
+  .opt .mark { flex: none; width: 22px; height: 22px; border: 2px solid var(--border); border-radius: 6px; margin-top: 1px; display: grid; place-items: center; font-size: .8rem; }
+  .opt.selected { border-color: var(--accent); }
+  .opt.selected .mark { background: var(--accent); border-color: var(--accent); color: #fff; }
   .opt.correct { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--card)); }
   .opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--card)); }
   .opt:disabled { cursor: default; }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: var(--code); color: var(--accent); margin: 0 6px 10px 0; }
   .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; color: var(--muted); font-size: .9rem; }
   .bar { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
   .bar > div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .3s; }
@@ -55,23 +64,29 @@
   .timer.low { color: var(--bad); }
   .big { font-size: 3rem; font-weight: 800; text-align: center; margin: 8px 0; }
   .center { text-align: center; }
-  .review { margin-top: 20px; }
-  .review > div { padding: 12px 0; border-top: 1px solid var(--border); font-size: .95rem; }
-  .review .ans { color: var(--muted); font-size: .88rem; margin-top: 4px; }
+  .explain { margin-top: 16px; font-size: .93rem; line-height: 1.55; }
+  .explain .verdict { font-weight: 700; margin-bottom: 8px; font-size: 1rem; }
+  .explain .take { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--code); }
+  .review > div { padding: 12px 0; border-top: 1px solid var(--border); font-size: .93rem; line-height: 1.45; }
+  .review .ans { color: var(--muted); font-size: .86rem; margin-top: 4px; }
+  .topics { text-align: left; margin: 16px 0 8px; }
+  .topic-row { margin: 10px 0; font-size: .9rem; }
+  .topic-row .lbl { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .topic-row .bar { margin: 0; height: 6px; }
+  .level { display: inline-block; padding: 6px 14px; border-radius: 99px; font-weight: 700; background: var(--code); color: var(--accent); margin-bottom: 10px; }
   .link { background: none; border: none; color: var(--accent); text-align: center; padding: 12px; }
+  .row { display: flex; gap: 10px; }
   .hidden { display: none !important; }
 </style>
 </head>
 <body>
 <main>
-  <!-- Home -->
   <section id="home">
     <h1>🧠 Quiz Time</h1>
-    <p class="sub">Pick a category. 10 questions, 15 seconds each.</p>
+    <p class="sub">Pick a category to start.</p>
     <div class="grid" id="categories"></div>
   </section>
 
-  <!-- Quiz -->
   <section id="quiz" class="hidden">
     <div class="top">
       <span id="qcount"></span>
@@ -80,22 +95,29 @@
     </div>
     <div class="bar"><div id="progress"></div></div>
     <div class="card">
+      <div id="tags"></div>
       <h2 id="question"></h2>
       <div class="grid" id="options"></div>
+      <div class="explain hidden" id="explain"></div>
     </div>
-    <div style="margin-top:14px"><button class="primary hidden" id="next">Next →</button></div>
+    <div class="grid" style="margin-top:14px">
+      <button class="primary hidden" id="submit" disabled>Submit answer</button>
+      <button class="primary hidden" id="next">Next →</button>
+      <button class="link" id="quit">Save &amp; exit to menu</button>
+    </div>
   </section>
 
-  <!-- Result -->
   <section id="result" class="hidden">
     <div class="card center">
       <div id="resultEmoji" style="font-size:3rem"></div>
       <div class="big" id="final"></div>
+      <div id="level"></div>
       <p class="sub" id="resultMsg" style="margin-bottom:8px"></p>
       <p class="sub" id="best"></p>
+      <div class="topics hidden" id="topics"></div>
       <div class="grid">
         <button class="primary" id="retry">Play again</button>
-        <button class="link" id="homeBtn">Choose another category</button>
+        <button class="link" id="homeBtn">Back to categories</button>
       </div>
     </div>
     <div class="review card" id="review" style="margin-top:16px"></div>
@@ -103,12 +125,15 @@
 </main>
 
 <script src="questions.js"></script>
+<script src="mcp-questions.js"></script>
 <script>
-const QUESTIONS_PER_ROUND = 10;
-const SECONDS = 15;
+const CATEGORIES = { mcp: MCP_QUIZ, ...QUIZ_DATA };
+const DEFAULTS = { timer: 15, perRound: 10, ordered: false };
+const SAVE_KEY = 'quiz-progress';
 const $ = id => document.getElementById(id);
-
 let state = {};
+
+const cfg = key => ({ ...DEFAULTS, ...CATEGORIES[key] });
 
 function show(id) {
   ['home', 'quiz', 'result'].forEach(s => $(s).classList.toggle('hidden', s !== id));
@@ -124,28 +149,64 @@ function shuffle(a) {
   return a;
 }
 
-function best(key) { return Number(localStorage.getItem('best-' + key) || 0); }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+// Escape, then render `code` and **bold**.
+function fmt(s) {
+  return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+}
+
+const best = key => Number(localStorage.getItem('best-' + key) || 0);
+const saved = () => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; } };
+const save = () => {
+  const { timer, ...rest } = state;
+  localStorage.setItem(SAVE_KEY, JSON.stringify(rest));
+};
+const clearSave = () => localStorage.removeItem(SAVE_KEY);
 
 function renderHome() {
+  clearInterval(state.timer);
   const wrap = $('categories');
   wrap.innerHTML = '';
-  Object.entries(QUIZ_DATA).forEach(([key, cat]) => {
+  const s = saved();
+  if (s && CATEGORIES[s.key]) {
     const b = document.createElement('button');
-    b.className = 'cat';
+    b.className = 'primary';
+    b.textContent = `▶ Resume ${CATEGORIES[s.key].name} (question ${s.i + 1}/${s.qs.length}, score ${s.score})`;
+    b.onclick = () => { state = s; show('quiz'); renderQuestion(); };
+    wrap.appendChild(b);
+  }
+  Object.entries(CATEGORIES).forEach(([key, cat]) => {
+    const c = cfg(key);
+    const total = Math.min(c.perRound, cat.questions.length);
+    const b = document.createElement('button');
+    b.className = 'cat' + (key === 'mcp' ? ' featured' : '');
     b.innerHTML = `<span class="emoji">${cat.emoji}</span>
-      <span><strong>${cat.name}</strong><small>Best: ${best(key)}/${QUESTIONS_PER_ROUND}</small></span>`;
-    b.onclick = () => start(key);
+      <span><strong>${esc(cat.name)}</strong>
+      <small>${esc(cat.desc || `${total} questions · ${c.timer}s each`)}</small>
+      <small>Best: ${best(key)}/${total}</small></span>`;
+    b.onclick = () => {
+      if (s && !confirm('Starting a new quiz will discard your saved progress. Continue?')) return;
+      start(key);
+    };
     wrap.appendChild(b);
   });
   show('home');
 }
 
 function start(key) {
-  const qs = shuffle(QUIZ_DATA[key].questions).slice(0, QUESTIONS_PER_ROUND).map(q => {
-    const opts = shuffle(q.options.map((text, i) => ({ text, correct: i === q.answer })));
-    return { q: q.q, opts };
+  const c = cfg(key);
+  let pool = c.ordered ? CATEGORIES[key].questions : shuffle(CATEGORIES[key].questions);
+  const qs = pool.slice(0, c.perRound).map(q => {
+    const type = q.type || 'mc';
+    const correct = new Set([].concat(q.answer));
+    let opts = q.options.map((text, i) => ({ text, correct: correct.has(i) }));
+    if (type !== 'tf') opts = shuffle(opts);
+    return { ...q, type, opts };
   });
-  state = { key, qs, i: 0, score: 0, log: [] };
+  state = { key, qs, i: 0, score: 0, log: [], answered: false };
+  clearSave();
   show('quiz');
   renderQuestion();
 }
@@ -153,56 +214,96 @@ function start(key) {
 function renderQuestion() {
   const { qs, i, score } = state;
   const cur = qs[i];
-  $('qcount').textContent = `Question ${i + 1}/${qs.length}`;
+  const c = cfg(state.key);
+  state.answered = false;
+  state.picked = [];
+  $('qcount').textContent = `Q ${i + 1}/${qs.length}`;
   $('score').textContent = `Score ${score}`;
   $('progress').style.width = `${(i / qs.length) * 100}%`;
-  $('question').textContent = cur.q;
+  const typeLabel = { mc: 'Single answer', multi: 'Select all that apply', tf: 'True / False' }[cur.type];
+  $('tags').innerHTML = (cur.topic ? `<span class="tag">${esc(cur.topic)}</span>` : '') +
+    (cur.type !== 'mc' || cur.topic ? `<span class="tag">${typeLabel}</span>` : '');
+  $('question').innerHTML = fmt(cur.q);
+  $('question').classList.toggle('long', cur.q.length > 180);
+  $('explain').classList.add('hidden');
   $('next').classList.add('hidden');
+  const multi = cur.type === 'multi';
+  $('submit').classList.toggle('hidden', !multi);
+  $('submit').disabled = true;
   const box = $('options');
   box.innerHTML = '';
   cur.opts.forEach((o, idx) => {
     const b = document.createElement('button');
     b.className = 'opt';
-    b.textContent = o.text;
-    b.onclick = () => answer(idx);
+    b.innerHTML = (multi ? '<span class="mark"></span>' : '') + `<span>${fmt(o.text)}</span>`;
+    b.onclick = () => multi ? toggle(idx) : answer([idx]);
     box.appendChild(b);
   });
-  startTimer();
+  if (c.timer) startTimer(c.timer); else $('timer').textContent = '';
+  save();
 }
 
-function startTimer() {
+function toggle(idx) {
+  if (state.answered) return;
+  const p = state.picked;
+  const at = p.indexOf(idx);
+  at >= 0 ? p.splice(at, 1) : p.push(idx);
+  [...$('options').children].forEach((b, k) => {
+    b.classList.toggle('selected', p.includes(k));
+    b.querySelector('.mark').textContent = p.includes(k) ? '✓' : '';
+  });
+  $('submit').disabled = p.length === 0;
+}
+$('submit').onclick = () => answer(state.picked.slice());
+
+function startTimer(secs) {
   clearInterval(state.timer);
-  state.left = SECONDS;
+  state.left = secs;
   const tick = () => {
     $('timer').textContent = `⏱ ${state.left}s`;
     $('timer').classList.toggle('low', state.left <= 5);
-    if (state.left <= 0) { answer(-1); return; }
+    if (state.left <= 0) { answer([]); return; }
     state.left--;
   };
   tick();
   state.timer = setInterval(tick, 1000);
 }
 
-function answer(idx) {
+function answer(picked) {
+  if (state.answered) return;
+  state.answered = true;
   clearInterval(state.timer);
   const cur = state.qs[state.i];
   const buttons = [...$('options').children];
   buttons.forEach((b, k) => {
     b.disabled = true;
+    b.classList.remove('selected');
     if (cur.opts[k].correct) b.classList.add('correct');
-    else if (k === idx) b.classList.add('wrong');
+    else if (picked.includes(k)) b.classList.add('wrong');
   });
-  const ok = idx >= 0 && cur.opts[idx].correct;
+  const correctIdx = cur.opts.map((o, k) => o.correct ? k : -1).filter(k => k >= 0);
+  const ok = picked.length === correctIdx.length && picked.every(k => cur.opts[k].correct);
   if (ok) state.score++;
   if (navigator.vibrate) navigator.vibrate(ok ? 30 : [60, 40, 60]);
   state.log.push({
-    q: cur.q, ok,
-    picked: idx >= 0 ? cur.opts[idx].text : '(time ran out)',
-    right: cur.opts.find(o => o.correct).text,
+    q: cur.q, ok, topic: cur.topic,
+    picked: picked.length ? picked.map(k => cur.opts[k].text).join(' | ') : '(no answer / time ran out)',
+    right: correctIdx.map(k => cur.opts[k].text).join(' | '),
   });
   $('score').textContent = `Score ${state.score}`;
+  $('submit').classList.add('hidden');
+  if (cur.explain) {
+    $('explain').innerHTML =
+      `<div class="verdict" style="color:var(${ok ? '--ok' : '--bad'})">${ok ? '✅ Correct' : '❌ Incorrect'}</div>` +
+      `<div>${fmt(cur.explain)}</div>` +
+      (cur.takeaway ? `<div class="take">💡 <strong>Takeaway:</strong> ${fmt(cur.takeaway)}</div>` : '');
+    $('explain').classList.remove('hidden');
+  }
   $('next').textContent = state.i === state.qs.length - 1 ? 'See results' : 'Next →';
   $('next').classList.remove('hidden');
+  state.i++; // progress saved as "next question"
+  save();
+  state.i--;
 }
 
 $('next').onclick = () => {
@@ -210,26 +311,53 @@ $('next').onclick = () => {
   if (state.i < state.qs.length) renderQuestion();
   else finish();
 };
+$('quit').onclick = () => {
+  if (state.answered) { state.i++; if (state.i >= state.qs.length) return finish(); }
+  save();
+  renderHome();
+};
+
+function level(pct) {
+  if (pct >= .9) return 'Production-ready conceptual understanding';
+  if (pct >= .75) return 'Advanced';
+  if (pct >= .5) return 'Intermediate';
+  return 'Beginner';
+}
 
 function finish() {
+  clearSave();
   const { score, qs, key, log } = state;
   const total = qs.length;
   const pct = score / total;
   const prev = best(key);
   if (score > prev) localStorage.setItem('best-' + key, score);
   $('final').textContent = `${score}/${total}`;
-  $('resultEmoji').textContent = pct === 1 ? '🏆' : pct >= .7 ? '🎉' : pct >= .4 ? '👍' : '📚';
-  $('resultMsg').textContent = pct === 1 ? 'Perfect score!' : pct >= .7 ? 'Great job!' : pct >= .4 ? 'Not bad, keep going!' : 'Keep practising!';
+  $('resultEmoji').textContent = pct === 1 ? '🏆' : pct >= .75 ? '🎉' : pct >= .5 ? '👍' : '📚';
+  $('resultMsg').textContent = `${Math.round(pct * 100)}% correct`;
   $('best').textContent = score > prev ? '⭐ New best score!' : `Best: ${prev}/${total}`;
-  $('review').innerHTML = '<strong>Review</strong>' + log.map(l => `
-    <div>${l.ok ? '✅' : '❌'} ${escapeHtml(l.q)}
-      <div class="ans">${l.ok ? '' : 'Your answer: ' + escapeHtml(l.picked) + ' · '}Correct: ${escapeHtml(l.right)}</div>
+
+  const hasTopics = log.some(l => l.topic);
+  $('level').innerHTML = hasTopics ? `<span class="level">${level(pct)}</span>` : '';
+  if (hasTopics) {
+    const t = {};
+    log.forEach(l => { t[l.topic] = t[l.topic] || { ok: 0, n: 0 }; t[l.topic].n++; if (l.ok) t[l.topic].ok++; });
+    const rows = Object.entries(t).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n);
+    const weak = rows.filter(([, v]) => v.ok / v.n < .7).map(([k]) => k);
+    $('topics').innerHTML = '<strong>Concept-wise performance</strong>' + rows.map(([k, v]) => {
+      const p = Math.round(v.ok / v.n * 100);
+      return `<div class="topic-row"><div class="lbl"><span>${esc(k)}</span><span>${v.ok}/${v.n} · ${p}%</span></div>
+        <div class="bar"><div style="width:${p}%;background:var(${p >= 70 ? '--ok' : p >= 50 ? '--accent' : '--bad'})"></div></div></div>`;
+    }).join('') + (weak.length ? `<p class="sub" style="margin:12px 0 0">📌 Study next: ${weak.map(esc).join(', ')}</p>` : '');
+    $('topics').classList.remove('hidden');
+  } else {
+    $('topics').classList.add('hidden');
+  }
+
+  $('review').innerHTML = '<strong>Review</strong>' + log.map((l, n) => `
+    <div>${l.ok ? '✅' : '❌'} <strong>${n + 1}.</strong> ${fmt(l.q)}
+      <div class="ans">${l.ok ? '' : 'Your answer: ' + fmt(l.picked) + '<br>'}Correct: ${fmt(l.right)}</div>
     </div>`).join('');
   show('result');
-}
-
-function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 $('retry').onclick = () => start(state.key);

@@ -3,7 +3,13 @@
 A mobile-friendly quiz app that runs in your phone's browser and can be installed to your home screen (PWA). No build step and no dependencies.
 
 ## Features
-- 4 categories: General Knowledge, Science, Technology, Sports
+- **🔌 MCP Advanced Assessment**: 50 scenario-based questions on the Model Context Protocol, ordered from fundamentals to production design
+  - Covers architecture, lifecycle and capabilities, primitives, transports, error handling, security, authorization, client features (sampling, elicitation, roots), production operations and agentic integration
+  - Single-answer, True/False and multi-select questions
+  - A detailed explanation and key takeaway after every answer
+  - No timer, and progress is saved so you can resume later
+  - Results include per-topic scores, the topics to study next, and a readiness level
+- 4 general categories: General Knowledge, Science, Technology, Sports
 - 10 random questions per round, with shuffled options
 - 15-second timer per question
 - Best score saved per category on your device
@@ -25,7 +31,19 @@ python3 -m http.server 8000
 Then open http://localhost:8000.
 
 ## Add your own questions
-Edit `questions.js`. Each question looks like this:
+MCP questions live in `mcp-questions.js`. Each one looks like this:
+```js
+{
+  topic: "Security", type: "multi",        // type: "mc" | "tf" | "multi"
+  q: "Question text with `code`",
+  options: ["...", "...", "..."],
+  answer: [0, 2],                          // index, or an array for "multi"
+  explain: "Why. **Bold** and `code` are supported.",
+  takeaway: "One-line lesson."
+}
+```
+
+General categories are in `questions.js`. Each question looks like this:
 ```js
 { q: 'Question text?', options: ['A', 'B', 'C', 'D'], answer: 2 } // answer = index of correct option
 ```
