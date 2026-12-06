@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4f46e5">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Quiz">
-<title>Quiz App</title>
+<meta name="apple-mobile-web-app-title" content="MCP Quiz">
+<title>MCP Learning Quiz</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -82,8 +82,8 @@
 <body>
 <main>
   <section id="home">
-    <h1>🧠 Quiz Time</h1>
-    <p class="sub">Pick a category to start.</p>
+    <h1>🔌 MCP Learning Quiz</h1>
+    <p class="sub">Model Context Protocol for engineers: from fundamentals to production.</p>
     <div class="grid" id="categories"></div>
   </section>
 
@@ -124,10 +124,9 @@
   </section>
 </main>
 
-<script src="questions.js"></script>
 <script src="mcp-questions.js"></script>
 <script>
-const CATEGORIES = { mcp: MCP_QUIZ, ...QUIZ_DATA };
+const CATEGORIES = { mcp: MCP_QUIZ };
 const DEFAULTS = { timer: 15, perRound: 10, ordered: false };
 const SAVE_KEY = 'quiz-progress';
 const $ = id => document.getElementById(id);

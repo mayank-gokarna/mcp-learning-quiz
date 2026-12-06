@@ -1,6 +1,6 @@
 // Caches the app so it works offline after the first visit.
-const CACHE = 'quiz-v2';
-const FILES = ['./', 'index.html', 'questions.js', 'mcp-questions.js', 'manifest.json', 'icon.svg'];
+const CACHE = 'quiz-v3';
+const FILES = ['./', 'index.html', 'mcp-questions.js', 'manifest.json', 'icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));

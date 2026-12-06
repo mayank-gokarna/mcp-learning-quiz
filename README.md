@@ -1,4 +1,4 @@
-# Quiz Time 🧠
+# MCP Learning Quiz 🔌
 
 A mobile-friendly quiz app that runs in your phone's browser and can be installed to your home screen (PWA). No build step and no dependencies.
 
@@ -9,11 +9,7 @@ A mobile-friendly quiz app that runs in your phone's browser and can be installe
   - A detailed explanation and key takeaway after every answer
   - No timer, and progress is saved so you can resume later
   - Results include per-topic scores, the topics to study next, and a readiness level
-- 4 general categories: General Knowledge, Science, Technology, Sports
-- 10 random questions per round, with shuffled options
-- 15-second timer per question
-- Best score saved per category on your device
-- Answer review at the end
+- Best score saved on your device, with a full answer review at the end
 - Dark mode, vibration feedback, and it works offline after the first load
 
 ## Run it on your phone
@@ -41,9 +37,4 @@ MCP questions live in `mcp-questions.js`. Each one looks like this:
   explain: "Why. **Bold** and `code` are supported.",
   takeaway: "One-line lesson."
 }
-```
-
-General categories are in `questions.js`. Each question looks like this:
-```js
-{ q: 'Question text?', options: ['A', 'B', 'C', 'D'], answer: 2 } // answer = index of correct option
 ```

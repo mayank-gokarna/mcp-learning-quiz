@@ -1,6 +1,6 @@
 {
-  "name": "Quiz Time",
-  "short_name": "Quiz",
+  "name": "MCP Learning Quiz",
+  "short_name": "MCP Quiz",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
