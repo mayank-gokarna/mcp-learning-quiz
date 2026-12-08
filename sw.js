@@ -1,5 +1,5 @@
 // Caches the app so it works offline after the first visit.
-const CACHE = 'quiz-v3';
+const CACHE = 'mcp-quiz-v4';
 const FILES = ['./', 'index.html', 'mcp-questions.js', 'manifest.json', 'icon.svg'];
 
 self.addEventListener('install', e => {

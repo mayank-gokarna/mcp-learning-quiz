@@ -3,13 +3,16 @@
 A mobile-friendly quiz app that runs in your phone's browser and can be installed to your home screen (PWA). No build step and no dependencies.
 
 ## Features
-- **🔌 MCP Advanced Assessment**: 50 scenario-based questions on the Model Context Protocol, ordered from fundamentals to production design
+- **Choose your difficulty first**: 150 MCP questions in three levels of 50
+  - 🟢 **Easy**: key terms and building blocks
+  - 🟡 **Medium**: how things work, with practical scenarios
+  - 🔴 **Difficult**: production design, security and troubleshooting
   - Covers architecture, lifecycle and capabilities, primitives, transports, error handling, security, authorization, client features (sampling, elicitation, roots), production operations and agentic integration
   - Single-answer, True/False and multi-select questions
-  - A detailed explanation and key takeaway after every answer
-  - No timer, and progress is saved so you can resume later
+  - An explanation and key takeaway after every answer
+  - No timer, and progress is saved so you can resume later or switch level
   - Results include per-topic scores, the topics to study next, and a readiness level
-- Best score saved on your device, with a full answer review at the end
+- Best score for each level saved on your device, with a full answer review at the end
 - Dark mode, vibration feedback, and it works offline after the first load
 
 ## Run it on your phone
@@ -27,7 +30,7 @@ python3 -m http.server 8000
 Then open http://localhost:8000.
 
 ## Add your own questions
-MCP questions live in `mcp-questions.js`. Each one looks like this:
+MCP questions live in `mcp-questions.js`, grouped under `easy`, `medium` and `difficult`. Add a question to the `questions` list of the right level. Each one looks like this:
 ```js
 {
   topic: "Security", type: "multi",        // type: "mc" | "tf" | "multi"

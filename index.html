@@ -77,6 +77,10 @@
   .link { background: none; border: none; color: var(--accent); text-align: center; padding: 12px; }
   .row { display: flex; gap: 10px; }
   .hidden { display: none !important; }
+  h2.pick { font-size: 1rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 12px; }
+  .cat.easy { border-left: 6px solid var(--ok); }
+  .cat.medium { border-left: 6px solid #d97706; }
+  .cat.difficult { border-left: 6px solid var(--bad); }
 </style>
 </head>
 <body>
@@ -84,6 +88,7 @@
   <section id="home">
     <h1>🔌 MCP Learning Quiz</h1>
     <p class="sub">Model Context Protocol for engineers: from fundamentals to production.</p>
+    <h2 class="pick">Choose your difficulty</h2>
     <div class="grid" id="categories"></div>
   </section>
 
@@ -103,7 +108,7 @@
     <div class="grid" style="margin-top:14px">
       <button class="primary hidden" id="submit" disabled>Submit answer</button>
       <button class="primary hidden" id="next">Next →</button>
-      <button class="link" id="quit">Save &amp; exit to menu</button>
+      <button class="link" id="quit">Save &amp; change difficulty</button>
     </div>
   </section>
 
@@ -117,7 +122,7 @@
       <div class="topics hidden" id="topics"></div>
       <div class="grid">
         <button class="primary" id="retry">Play again</button>
-        <button class="link" id="homeBtn">Back to categories</button>
+        <button class="link" id="homeBtn">Change difficulty</button>
       </div>
     </div>
     <div class="review card" id="review" style="margin-top:16px"></div>
@@ -126,9 +131,9 @@
 
 <script src="mcp-questions.js"></script>
 <script>
-const CATEGORIES = { mcp: MCP_QUIZ };
+const CATEGORIES = MCP_QUIZ; // easy, medium, difficult
 const DEFAULTS = { timer: 15, perRound: 10, ordered: false };
-const SAVE_KEY = 'quiz-progress';
+const SAVE_KEY = 'mcp-quiz-progress-v2';
 const $ = id => document.getElementById(id);
 let state = {};
 
@@ -156,7 +161,7 @@ function fmt(s) {
   return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 }
 
-const best = key => Number(localStorage.getItem('best-' + key) || 0);
+const best = key => Number(localStorage.getItem('mcp-best-' + key) || 0);
 const saved = () => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; } };
 const save = () => {
   const { timer, ...rest } = state;
@@ -168,11 +173,12 @@ function renderHome() {
   clearInterval(state.timer);
   const wrap = $('categories');
   wrap.innerHTML = '';
-  const s = saved();
-  if (s && CATEGORIES[s.key]) {
+  const s0 = saved();
+  const s = s0 && CATEGORIES[s0.key] ? s0 : null;
+  if (s) {
     const b = document.createElement('button');
     b.className = 'primary';
-    b.textContent = `▶ Resume ${CATEGORIES[s.key].name} (question ${s.i + 1}/${s.qs.length}, score ${s.score})`;
+    b.textContent = `▶ Resume ${CATEGORIES[s.key].name} level (question ${s.i + 1}/${s.qs.length}, score ${s.score})`;
     b.onclick = () => { state = s; show('quiz'); renderQuestion(); };
     wrap.appendChild(b);
   }
@@ -180,7 +186,7 @@ function renderHome() {
     const c = cfg(key);
     const total = Math.min(c.perRound, cat.questions.length);
     const b = document.createElement('button');
-    b.className = 'cat' + (key === 'mcp' ? ' featured' : '');
+    b.className = 'cat ' + key;
     b.innerHTML = `<span class="emoji">${cat.emoji}</span>
       <span><strong>${esc(cat.name)}</strong>
       <small>${esc(cat.desc || `${total} questions · ${c.timer}s each`)}</small>
@@ -220,8 +226,8 @@ function renderQuestion() {
   $('score').textContent = `Score ${score}`;
   $('progress').style.width = `${(i / qs.length) * 100}%`;
   const typeLabel = { mc: 'Single answer', multi: 'Select all that apply', tf: 'True / False' }[cur.type];
-  $('tags').innerHTML = (cur.topic ? `<span class="tag">${esc(cur.topic)}</span>` : '') +
-    (cur.type !== 'mc' || cur.topic ? `<span class="tag">${typeLabel}</span>` : '');
+  $('tags').innerHTML = `<span class="tag">${esc(c.emoji + ' ' + c.name)}</span>` + (cur.topic ? `<span class="tag">${esc(cur.topic)}</span>` : '') +
+    `<span class="tag">${typeLabel}</span>`;
   $('question').innerHTML = fmt(cur.q);
   $('question').classList.toggle('long', cur.q.length > 180);
   $('explain').classList.add('hidden');
@@ -329,10 +335,10 @@ function finish() {
   const total = qs.length;
   const pct = score / total;
   const prev = best(key);
-  if (score > prev) localStorage.setItem('best-' + key, score);
+  if (score > prev) localStorage.setItem('mcp-best-' + key, score);
   $('final').textContent = `${score}/${total}`;
   $('resultEmoji').textContent = pct === 1 ? '🏆' : pct >= .75 ? '🎉' : pct >= .5 ? '👍' : '📚';
-  $('resultMsg').textContent = `${Math.round(pct * 100)}% correct`;
+  $('resultMsg').textContent = `${CATEGORIES[key].name} level · ${Math.round(pct * 100)}% correct`;
   $('best').textContent = score > prev ? '⭐ New best score!' : `Best: ${prev}/${total}`;
 
   const hasTopics = log.some(l => l.topic);
